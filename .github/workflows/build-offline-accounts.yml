@@ -41,12 +41,20 @@ jobs:
           git -C horizon apply "$PWD/offline-accounts.patch"
           echo "patch applied"
 
+      - name: Reuse compiled dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: horizon/launcher -> target
+          cache-on-failure: true
+          key: ${{ github.event.inputs.commit }}
+
       - name: Build the launcher (release)
         shell: bash
         working-directory: horizon/launcher
         env:
           RUSTFLAGS: -C target-feature=+crt-static
-        run: cargo build --release --locked
+          CARGO_INCREMENTAL: "0"
+        run: cargo build --release --locked --bin horizon-launcher
 
       - name: Package the installer
         shell: bash
