@@ -12,6 +12,9 @@ on:
         required: false
         default: d1e0845e1f63974aa2670cac37a2c28008a4f20b
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -64,3 +67,20 @@ jobs:
           path: out/*
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish the installer as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: offline-accounts
+          name: Horizon launcher with offline accounts
+          body: |
+            `horizon-launcher-setup.exe` - Horizon built from commit `${{ github.event.inputs.commit }}`
+            with the offline-accounts patch applied.
+
+            Run it, then in the launcher: Settings > Account > Play offline > name > Add offline player.
+            Keep `HORIZON_LAUNCHER_NO_SELF_UPDATE=1` set, or the launcher updates itself back to the
+            official build, which has no offline accounts.
+          files: |
+            out/horizon-launcher-setup.exe
+            out/READ-ME.txt
+          fail_on_unmatched_files: false
